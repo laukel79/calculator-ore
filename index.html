@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator Ore Săptămânal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #f97316;
+    --accent2: #fb923c;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --green: #22c55e;
+    --blue: #38bdf8;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --card-bg: #141e2e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(249,115,22,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(249,115,22,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .icon {
+    font-size: 40px;
+    margin-bottom: 16px;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  h1 {
+    font-size: clamp(24px, 5vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .author {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  .author span { color: var(--accent); }
+
+  /* Week selector */
+  .week-bar {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .week-bar label {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .week-bar input[type="week"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    color-scheme: dark;
+    flex: 1;
+    min-width: 160px;
+  }
+
+  .week-bar input:focus { border-color: var(--accent); }
+
+  /* Card */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .card.weekend-card::before {
+    background: linear-gradient(90deg, var(--yellow), transparent);
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .card.weekend-card .card-title { color: var(--yellow); }
+
+  /* Day rows */
+  .day-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr 90px 70px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 500px) {
+    .day-row {
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .day-name { grid-column: 1 / -1; }
+    .day-total-cell { grid-column: 1 / -1; text-align: right; }
+  }
+
+  .day-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .day-name .date-sub {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+    font-weight: 400;
+    display: block;
+    margin-top: 1px;
+  }
+
+  .inp-wrap { position: relative; }
+
+  .inp-wrap label {
+    position: absolute;
+    top: -8px;
+    left: 8px;
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+    background: var(--card-bg);
+    padding: 0 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  input[type="time"] {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 10px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    color-scheme: dark;
+  }
+
+  input[type="time"]:focus { border-color: var(--accent); }
+
+  .pause-wrap { position: relative; }
+  .pause-wrap label {
+    position: absolute;
+    top: -8px;
+    left: 8px;
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+    background: var(--card-bg);
+    padding: 0 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 8px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus { border-color: var(--accent); }
+
+  .day-total-cell {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text3);
+    text-align: right;
+    padding-right: 4px;
+  }
+
+  .day-total-cell.has-value { color: var(--green); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+
+  /* Weekend rows */
+  .weekend-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr 90px 70px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 500px) {
+    .weekend-row {
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .weekend-row .day-name { grid-column: 1 / -1; }
+    .weekend-row .day-total-cell { grid-column: 1 / -1; text-align: right; }
+  }
+
+  .weekend-note {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--yellow);
+    opacity: 0.7;
+    margin-top: 10px;
+  }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+  }
+
+  .btn:hover {
+    background: var(--accent2);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(249,115,22,0.3);
+  }
+
+  .btn-reset {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: var(--text3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-reset:hover { border-color: var(--text3); color: var(--text); }
+
+  /* Results */
+  .results {
+    display: none;
+    animation: slideUp 0.4s ease;
+  }
+
+  .results.show { display: block; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Summary boxes */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .sum-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 16px;
+    text-align: center;
+  }
+
+  .sum-box.highlight {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, #1a1000, #1f1500);
+  }
+
+  .sum-box.green { border-color: var(--green); }
+  .sum-box.yellow { border-color: var(--yellow); }
+
+  .sum-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .sum-value {
+    font-size: 28px;
+    font-weight: 800;
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+  }
+
+  .sum-box.highlight .sum-value { color: var(--accent); }
+  .sum-box.green .sum-value { color: var(--green); }
+  .sum-box.yellow .sum-value { color: var(--yellow); }
+
+  .sum-sub {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    margin-top: 4px;
+  }
+
+  /* Day result list */
+  .result-list {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .result-list-title {
+    padding: 12px 16px;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .result-row:last-child { border-bottom: none; }
+
+  .result-day {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .result-hours {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    color: var(--green);
+  }
+
+  .result-hours.zero { color: var(--text3); }
+
+  .result-detail {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  /* Weekend results */
+  .weekend-result {
+    background: rgba(251,191,36,0.05);
+    border: 1px solid rgba(251,191,36,0.2);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .weekend-result-title {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--yellow);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .weekend-result-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(251,191,36,0.1);
+    font-size: 14px;
+  }
+
+  .weekend-result-row:last-child { border-bottom: none; }
+
+  .weekend-hrs {
+    font-family: 'DM Mono', monospace;
+    color: var(--yellow);
+    font-weight: 600;
+  }
+
+  .info-box {
+    background: rgba(56,189,248,0.05);
+    border: 1px solid rgba(56,189,248,0.15);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .info-box strong { color: var(--blue); }
+
+  footer {
+    text-align: center;
+    margin-top: 48px;
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    line-height: 2;
+  }
+
+  /* Column headers */
+  .col-headers {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr 90px 70px;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding: 0 2px;
+  }
+
+  .col-h {
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .col-h.right { text-align: right; }
+
+  @media (max-width: 500px) {
+    .col-headers { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <span class="icon">🚛</span>
+    <h1>Calculator <span>Ore</span> Săptămânal</h1>
+    <div class="subtitle">Foaie de parcurs · Olanda</div>
+    <div class="author">creat de <span>Laurențiu</span></div>
+  </header>
+
+  <!-- Week selector -->
+  <div class="week-bar">
+    <label>📅 Săptămâna:</label>
+    <input type="week" id="weekPicker">
+  </div>
+
+  <!-- Luni - Vineri -->
+  <div class="card">
+    <div class="card-title">// Luni — Vineri (intră în calculul 130%)</div>
+
+    <div class="col-headers">
+      <div class="col-h">Zi</div>
+      <div class="col-h">Start</div>
+      <div class="col-h">Stop</div>
+      <div class="col-h">Pauză (min)</div>
+      <div class="col-h right">Total</div>
+    </div>
+
+    <div id="weekdayRows"></div>
+  </div>
+
+  <!-- Sâmbătă / Duminică -->
+  <div class="card weekend-card">
+    <div class="card-title">// Sâmbătă & Duminică (separate — 150% / 200% / TVT)</div>
+
+    <div class="col-headers">
+      <div class="col-h">Zi</div>
+      <div class="col-h">Start</div>
+      <div class="col-h">Stop</div>
+      <div class="col-h">Pauză (min)</div>
+      <div class="col-h right">Total</div>
+    </div>
+
+    <div id="weekendRows"></div>
+
+    <div class="weekend-note">⚠️ Orele de weekend NU intră în calculul orelor extra la 130%</div>
+  </div>
+
+  <button class="btn" onclick="calculate()">⟶ Calculează orele</button>
+  <button class="btn-reset" onclick="resetAll()">↺ Resetează tot</button>
+
+  <!-- Results -->
+  <div class="results" id="results">
+
+    <div class="summary-grid">
+      <div class="sum-box">
+        <div class="sum-label">Total L–V</div>
+        <div class="sum-value" id="resTotalLV">00:00</div>
+        <div class="sum-sub">ore lucrate</div>
+      </div>
+      <div class="sum-box green">
+        <div class="sum-label">Basisuren 100%</div>
+        <div class="sum-value" id="resBasis">40:00</div>
+        <div class="sum-sub">ore standard</div>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="sum-box highlight">
+        <div class="sum-label">Ore extra 130%</div>
+        <div class="sum-value" id="resExtra">00:00</div>
+        <div class="sum-sub">peste 40h/săptămână</div>
+      </div>
+      <div class="sum-box yellow">
+        <div class="sum-label">Weekend total</div>
+        <div class="sum-value" id="resWeekend">00:00</div>
+        <div class="sum-sub">150% / 200% / TVT</div>
+      </div>
+    </div>
+
+    <!-- Day breakdown -->
+    <div class="result-list">
+      <div class="result-list-title">// Detaliu zile L–V</div>
+      <div id="resDayList"></div>
+    </div>
+
+    <!-- Weekend breakdown -->
+    <div class="weekend-result" id="weekendResultBlock" style="display:none">
+      <div class="weekend-result-title">// Weekend (separat)</div>
+      <div id="resWeekendList"></div>
+    </div>
+
+    <div class="info-box">
+      <strong>ℹ️ Calcul:</strong> Total L–V – 40:00 = ore extra 130%<br>
+      <strong>Sâmbătă:</strong> 150% (sau TVT la alegere)<br>
+      <strong>Duminică:</strong> 200% (sau TVT la alegere)<br>
+      <strong>Pauza</strong> se scade din timpul total al zilei
+    </div>
+
+    <button class="btn-reset" onclick="resetAll()">↺ Calcul nou</button>
+  </div>
+
+  <footer>
+    Calculator Ore Săptămânal · Creat de Laurențiu<br>
+    Bazat pe CAO Beroepsgoederenvervoer over de weg 2026<br>
+    calcdiurne.netlify.app
+  </footer>
+
+</div>
+
+<script>
+  const WEEKDAYS = ['Luni','Marți','Miercuri','Joi','Vineri'];
+  const WEEKEND = ['Sâmbătă','Duminică'];
+  const WEEKDAY_KEYS = ['mon','tue','wed','thu','fri'];
+  const WEEKEND_KEYS = ['sat','sun'];
+
+  // Build weekday rows
+  function buildRows() {
+    const wr = document.getElementById('weekdayRows');
+    WEEKDAYS.forEach((day, i) => {
+      const key = WEEKDAY_KEYS[i];
+      wr.innerHTML += `
+        <div class="day-row">
+          <div class="day-name">${day}<span class="date-sub" id="date-${key}"></span></div>
+          <div class="inp-wrap">
+            <label>Start</label>
+            <input type="time" id="start-${key}" oninput="calcDay('${key}')">
+          </div>
+          <div class="inp-wrap">
+            <label>Stop</label>
+            <input type="time" id="stop-${key}" oninput="calcDay('${key}')">
+          </div>
+          <div class="pause-wrap">
+            <label>Pauză min</label>
+            <input type="number" id="pause-${key}" min="0" max="480" placeholder="45" oninput="calcDay('${key}')">
+          </div>
+          <div class="day-total-cell" id="total-${key}">—</div>
+        </div>
+        ${i < 4 ? '<div class="divider"></div>' : ''}
+      `;
+    });
+
+    const wer = document.getElementById('weekendRows');
+    WEEKEND.forEach((day, i) => {
+      const key = WEEKEND_KEYS[i];
+      wer.innerHTML += `
+        <div class="weekend-row">
+          <div class="day-name">${day}<span class="date-sub" id="date-${key}"></span></div>
+          <div class="inp-wrap">
+            <label>Start</label>
+            <input type="time" id="start-${key}" oninput="calcDay('${key}')">
+          </div>
+          <div class="inp-wrap">
+            <label>Stop</label>
+            <input type="time" id="stop-${key}" oninput="calcDay('${key}')">
+          </div>
+          <div class="pause-wrap">
+            <label>Pauză min</label>
+            <input type="number" id="pause-${key}" min="0" max="480" placeholder="45" oninput="calcDay('${key}')">
+          </div>
+          <div class="day-total-cell" id="total-${key}">—</div>
+        </div>
+        ${i < 1 ? '<div class="divider"></div>' : ''}
+      `;
+    });
+  }
+
+  // Update dates when week changes
+  document.getElementById('weekPicker').addEventListener('change', function() {
+    const val = this.value; // e.g. "2026-W21"
+    if (!val) return;
+    const [year, week] = val.split('-W').map(Number);
+    const monday = getMonday(year, week);
+    const allKeys = [...WEEKDAY_KEYS, ...WEEKEND_KEYS];
+    allKeys.forEach((key, i) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      const el = document.getElementById('date-' + key);
+      if (el) el.textContent = formatDate(d);
+    });
+  });
+
+  function getMonday(year, week) {
+    const jan4 = new Date(year, 0, 4);
+    const dayOfWeek = jan4.getDay() || 7;
+    const monday = new Date(jan4);
+    monday.setDate(jan4.getDate() - dayOfWeek + 1 + (week - 1) * 7);
+    return monday;
+  }
+
+  function formatDate(d) {
+    return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}`;
+  }
+
+  // Set current week
+  function setCurrentWeek() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const startOfYear = new Date(year, 0, 1);
+    const weekNum = Math.ceil(((now - startOfYear) / 86400000 + startOfYear.getDay() + 1) / 7);
+    const pad = String(weekNum).padStart(2, '0');
+    document.getElementById('weekPicker').value = `${year}-W${pad}`;
+    document.getElementById('weekPicker').dispatchEvent(new Event('change'));
+  }
+
+  // Calculate hours for a single day
+  function calcDay(key) {
+    const start = document.getElementById('start-' + key).value;
+    const stop = document.getElementById('stop-' + key).value;
+    const pause = parseInt(document.getElementById('pause-' + key).value) || 0;
+    const totalEl = document.getElementById('total-' + key);
+
+    if (!start || !stop) {
+      totalEl.textContent = '—';
+      totalEl.className = 'day-total-cell';
+      return;
+    }
+
+    let startMins = toMins(start);
+    let stopMins = toMins(stop);
+
+    if (stopMins <= startMins) stopMins += 24 * 60; // overnight
+
+    let worked = stopMins - startMins - pause;
+    if (worked < 0) worked = 0;
+
+    totalEl.textContent = minsToHHMM(worked);
+    totalEl.className = 'day-total-cell has-value';
+  }
+
+  function toMins(timeStr) {
+    const [h, m] = timeStr.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function minsToHHMM(mins) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+  }
+
+  function getDayMins(key) {
+    const start = document.getElementById('start-' + key).value;
+    const stop = document.getElementById('stop-' + key).value;
+    const pause = parseInt(document.getElementById('pause-' + key).value) || 0;
+    if (!start || !stop) return 0;
+    let startMins = toMins(start);
+    let stopMins = toMins(stop);
+    if (stopMins <= startMins) stopMins += 24 * 60;
+    let worked = stopMins - startMins - pause;
+    return Math.max(0, worked);
+  }
+
+  function calculate() {
+    // Weekdays
+    let totalLVMins = 0;
+    let dayResults = [];
+
+    WEEKDAY_KEYS.forEach((key, i) => {
+      const mins = getDayMins(key);
+      totalLVMins += mins;
+      dayResults.push({ day: WEEKDAYS[i], mins });
+    });
+
+    const basisMins = 40 * 60;
+    const extraMins = Math.max(0, totalLVMins - basisMins);
+    const actualBasis = Math.min(totalLVMins, basisMins);
+
+    // Weekend
+    let weekendResults = [];
+    let totalWeekendMins = 0;
+    WEEKEND_KEYS.forEach((key, i) => {
+      const mins = getDayMins(key);
+      totalWeekendMins += mins;
+      weekendResults.push({ day: WEEKEND[i], mins, key });
+    });
+
+    // Update summary
+    document.getElementById('resTotalLV').textContent = minsToHHMM(totalLVMins);
+    document.getElementById('resBasis').textContent = minsToHHMM(actualBasis);
+    document.getElementById('resExtra').textContent = minsToHHMM(extraMins);
+    document.getElementById('resWeekend').textContent = minsToHHMM(totalWeekendMins);
+
+    // Day list
+    let dayHtml = '';
+    dayResults.forEach(r => {
+      const isZero = r.mins === 0;
+      dayHtml += `
+        <div class="result-row">
+          <div>
+            <div class="result-day">${r.day}</div>
+            <div class="result-detail">${isZero ? 'necompletat' : getStartStop(WEEKDAY_KEYS[WEEKDAYS.indexOf(r.day)])}</div>
+          </div>
+          <div class="result-hours ${isZero ? 'zero' : ''}">${isZero ? '—' : minsToHHMM(r.mins)}</div>
+        </div>
+      `;
+    });
+
+    // Total row
+    dayHtml += `
+      <div class="result-row" style="background:rgba(249,115,22,0.05)">
+        <div>
+          <div class="result-day" style="color:var(--accent)">TOTAL L–V</div>
+          <div class="result-detail">baza 40:00 + extra ${minsToHHMM(extraMins)}</div>
+        </div>
+        <div class="result-hours" style="color:var(--accent)">${minsToHHMM(totalLVMins)}</div>
+      </div>
+    `;
+
+    document.getElementById('resDayList').innerHTML = dayHtml;
+
+    // Weekend list
+    if (totalWeekendMins > 0) {
+      let wHtml = '';
+      weekendResults.forEach(r => {
+        if (r.mins > 0) {
+          const rate = r.key === 'sat' ? '150%' : '200%';
+          wHtml += `
+            <div class="weekend-result-row">
+              <div>
+                <div style="font-weight:600">${r.day}</div>
+                <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">${getStartStop(r.key)} · tarif ${rate} sau TVT</div>
+              </div>
+              <div class="weekend-hrs">${minsToHHMM(r.mins)}</div>
+            </div>
+          `;
+        }
+      });
+      document.getElementById('resWeekendList').innerHTML = wHtml;
+      document.getElementById('weekendResultBlock').style.display = 'block';
+    } else {
+      document.getElementById('weekendResultBlock').style.display = 'none';
+    }
+
+    document.getElementById('results').classList.add('show');
+    setTimeout(() => {
+      document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+    }, 100);
+  }
+
+  function getStartStop(key) {
+    const start = document.getElementById('start-' + key).value;
+    const stop = document.getElementById('stop-' + key).value;
+    const pause = document.getElementById('pause-' + key).value;
+    if (!start || !stop) return 'necompletat';
+    return `${start} → ${stop}${pause ? ' · pauză ' + pause + 'min' : ''}`;
+  }
+
+  function resetAll() {
+    [...WEEKDAY_KEYS, ...WEEKEND_KEYS].forEach(key => {
+      document.getElementById('start-' + key).value = '';
+      document.getElementById('stop-' + key).value = '';
+      document.getElementById('pause-' + key).value = '';
+      const t = document.getElementById('total-' + key);
+      t.textContent = '—';
+      t.className = 'day-total-cell';
+    });
+    document.getElementById('results').classList.remove('show');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // Init
+  buildRows();
+  setCurrentWeek();
+</script>
+</body>
+</html>
